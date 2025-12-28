@@ -1,0 +1,128 @@
+{% include 'core_app/navbar.html' %}
+
+
+
+<div style="background-color: #fcfcfc; min-height: 100vh; padding-top: 40px; font-family: 'Inter', sans-serif;">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; gap: 30px;">
+        
+        <div style="width: 320px;">
+            <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 25px; color: #1a1a1a;">Профиль</h1>
+            
+            <div style="background: white; border: 1px solid #efefef; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
+                <div id="btn-data" onclick="showTab('data')" style="padding: 20px; cursor: pointer; display: flex; align-items: center; gap: 15px; border-bottom: 1px solid #f5f5f5; transition: 0.2s; background: #f5f0ff;">
+                    <div class="icon-box" style="color: #8a3ffc; background: #f5f0ff; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <div>
+                        <div class="user-email" style="font-weight: 600; color: #8a3ffc; font-size: 15px;">{{ user.email|default:user.username }}</div>
+                        <div style="font-size: 13px; color: #a0a0a0;">Мои данные</div>
+                    </div>
+                </div>
+
+                <div id="btn-tickets" onclick="showTab('tickets')" style="padding: 20px; cursor: pointer; display: flex; align-items: center; gap: 15px; border-bottom: 1px solid #f5f5f5; transition: 0.2s;">
+                    <div class="icon-box" style="color: #555; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4M2 15v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4M2 9h20v6H2z"/></svg>
+                    </div>
+                    <div class="btn-text" style="font-weight: 600; color: #1a1a1a; font-size: 15px;">Мои билеты</div>
+                </div>
+
+                <form action="{% url 'logout' %}" method="post" style="margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" style="width: 100%; padding: 20px; background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 15px; text-align: left;">
+                        <div style="color: #ff4d4d; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                        </div>
+                        <div style="font-weight: 600; color: #ff4d4d; font-size: 15px;">Выйти</div>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div style="flex-grow: 1;">
+            
+            <div id="tab-data" style="display: block;">
+                <h2 style="font-size: 24px; font-weight: 700; color: #1a1a1a; margin-bottom: 25px;">Настройки профиля</h2>
+                <div style="background: white; border: 1px solid #efefef; border-radius: 20px; padding: 30px; display: flex; gap: 40px;">
+                    <div style="flex: 1;">
+                        <label style="display: block; font-weight: 600; margin-bottom: 8px;">Имя</label>
+                        <input type="text" value="{{ user.username }}" style="width: 100%; padding: 12px; border: 1px solid #e0e0e0; border-radius: 10px; background: #fafafa;">
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="display: block; font-weight: 600; margin-bottom: 8px;">Телефон</label>
+                        <input type="text" placeholder="+7 (___) ___" style="width: 100%; padding: 12px; border: 1px solid #e0e0e0; border-radius: 10px; background: #fafafa;">
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-tickets" style="display: none;">
+                <h2 style="font-size: 24px; font-weight: 700; color: #1a1a1a; margin-bottom: 25px;">Мои билеты</h2>
+                <div style="background: white; border: 1px solid #efefef; border-radius: 20px; padding: 25px;">
+                    {% if tickets %}
+                        <div style="display: grid; gap: 15px;">
+                            {% for ticket in tickets %}
+                                <div style="padding: 20px; border: 1px solid #f0f0f0; border-radius: 16px; display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <div style="font-weight: 700; font-size: 18px;">{{ ticket.session.movie.title|default:"Билет на фильм" }}</div>
+                                        <div style="color: #666; font-size: 14px; margin-top: 5px;">
+                                            {{ ticket.session.time }} | {{ ticket.session.cinema.name }}
+                                        </div>
+                                        <div style="display: inline-block; margin-top: 8px; padding: 4px 8px; background: #f5f5f5; border-radius: 6px; font-size: 12px; font-weight: 600;">
+                                            Ряд {{ ticket.seat.row }}, Место {{ ticket.seat.number }}
+                                        </div>
+                                    </div>
+                                    
+                                    <form action="{% url 'refund_ticket' ticket.id %}" method="post" onsubmit="return confirm('Вернуть билет?');">
+                                        {% csrf_token %}
+                                        <button type="submit" style="background: white; border: 1px solid #ff4d4d; color: #ff4d4d; padding: 10px 18px; border-radius: 10px; cursor: pointer; font-weight: 600;">
+                                            Возврат
+                                        </button>
+                                    </form>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div style="text-align: center; padding: 40px;">
+                            <img src="https://cdn-icons-png.flaticon.com/512/10529/10529141.png" style="width: 80px; opacity: 0.5; margin-bottom: 15px;">
+                            <p style="color: #777;">Билетов пока нет</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+function showTab(tabName) {
+    const dataTab = document.getElementById('tab-data');
+    const ticketsTab = document.getElementById('tab-tickets');
+    const btnData = document.getElementById('btn-data');
+    const btnTickets = document.getElementById('btn-tickets');
+
+    if (tabName === 'data') {
+        dataTab.style.display = 'block';
+        ticketsTab.style.display = 'none';
+        
+        btnData.style.background = '#f5f0ff';
+        btnTickets.style.background = 'none';
+        
+        // Красим текст и иконки
+        btnData.querySelector('.user-email').style.color = '#8a3ffc';
+        btnData.querySelector('.icon-box').style.color = '#8a3ffc';
+        btnTickets.querySelector('.btn-text').style.color = '#1a1a1a';
+        btnTickets.querySelector('.icon-box').style.color = '#555';
+    } else {
+        dataTab.style.display = 'none';
+        ticketsTab.style.display = 'block';
+        
+        btnTickets.style.background = '#f5f0ff';
+        btnData.style.background = 'none';
+        
+        btnTickets.querySelector('.btn-text').style.color = '#8a3ffc';
+        btnTickets.querySelector('.icon-box').style.color = '#8a3ffc';
+        btnData.querySelector('.user-email').style.color = '#1a1a1a';
+        btnData.querySelector('.icon-box').style.color = '#555';
+    }
+}
+</script>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Оплата заказа</title>
+<style>
+:root{--brand-purple:#8a3ffc}
+body{font-family:sans-serif;background:#f4f4f9;padding:40px;margin:0}
+.container{max-width:900px;margin:auto;display:flex;gap:30px;flex-wrap:wrap}
+.card{background:#fff;padding:20px;border-radius:8px;margin-bottom:20px;flex:1;min-width:280px}
+.btn{width:100%;padding:14px;border:none;border-radius:8px;font-size:16px;cursor:pointer}
+.pay{background:var(--brand-purple);color:#fff}
+.back-link{text-decoration:none;color:var(--brand-purple);font-weight:bold;display:block;margin-bottom:20px}
+input{width:100%;padding:10px;border-radius:6px;border:1px solid #ccc}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);justify-content:center;align-items:center;z-index:1000}
+.modal-content{background:#fff;padding:30px;border-radius:8px;text-align:center;max-width:400px;width:90%}
+</style>
+</head>
+<body>
+
+<a href="/" class="back-link">← Назад ко всем фильмам</a>
+
+<div class="container">
+  <div class="card">
+    <strong>{{ session.movie.title }}</strong>
+    <p>{{ session.time|date:"d.m.Y H:i" }} · {{ session.cinema.name }} · Зал {{ session.hall }}</p>
+    <p>{{ total_tickets }} билета</p>
+    <strong>{{ total_price }} 〒</strong>
+  </div>
+
+  <div class="card">
+    <label>Email</label>
+    <input type="email" id="email" value="{{ user_email }}" readonly>
+    <p style="font-size:12px;color:#666">Билеты будут отправлены на этот email</p>
+    <button class="btn pay" id="payButton">Оплатить {{ total_price }} 〒</button>
+  </div>
+</div>
+
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <h2>✅ Оплата успешна</h2>
+    <p>Билеты отправлены на <span id="resultEmail"></span></p>
+    <button class="btn pay" id="okButton">ОК</button>
+    <a href="/" class="back-link">← Назад ко всем фильмам</a>
+  </div>
+</div>
+
+<script>
+// Получаем CSRF токен из cookies
+function getCookie(name){
+  let v=null
+  document.cookie.split(';').forEach(c=>{
+    c=c.trim()
+    if(c.startsWith(name+'=')) v=decodeURIComponent(c.substring(name.length+1))
+  })
+  return v
+}
+
+const payButton = document.getElementById('payButton')
+const okButton = document.getElementById('okButton')
+const modal = document.getElementById('modal')
+const resultEmail = document.getElementById('resultEmail')
+
+payButton.onclick = () => {
+  const email = document.getElementById('email').value
+  fetch("{% url 'process_payment' session.id %}", {
+    method:'POST',
+    headers:{
+      'X-CSRFToken': getCookie('csrftoken'),
+      'Content-Type':'application/json'
+    },
+    body: JSON.stringify({email: email})
+  })
+  .then(r => r.json())
+  .then(d => {
+    if(d.status === 'success'){
+      resultEmail.innerText = email
+      modal.style.display = 'flex'
+    } else {
+      alert(d.message)
+    }
+  })
+  .catch(e => alert('Ошибка сети: ' + e))
+}
+
+okButton.onclick = () => {
+  window.location.href = "{% url 'movie_list' %}"
+}
+</script>
+
+</body>
+</html>

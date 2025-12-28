@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ movie.title }} - Kino.kz</title>
+    <style>
+        :root { --brand-purple: #8a3ffc; }
+        body { font-family: sans-serif; margin: 0; padding: 20px 60px; color: #333; }
+        .movie-container { display: flex; gap: 40px; align-items: flex-start; }
+        .left-column { flex: 0 0 300px; }
+        .sessions-table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; }
+        .sessions-table th { text-align: left; padding: 15px 10px; color: #888; font-size: 13px; border-bottom: 1px solid #eee; }
+        .sessions-table td { padding: 20px 10px; border-bottom: 1px solid #f9f9f9; vertical-align: middle; }
+        .time-badge { display: inline-block; padding: 8px 15px; border: 1px solid var(--brand-purple); color: var(--brand-purple); border-radius: 8px; font-weight: bold; font-size: 15px; }
+        .cinema-name { font-weight: bold; font-size: 16px; margin-bottom: 4px; }
+        .hall-name { color: #999; font-size: 12px; }
+        .price { font-weight: 600; font-size: 15px; color: #333; }
+        .buy-button { color: var(--brand-purple); text-decoration: none; font-weight: bold; border-bottom: 1px dashed var(--brand-purple); transition: 0.2s; }
+        .buy-button:hover { color: #5d1bc4; border-bottom-style: solid; }
+        .empty-msg { text-align: center; padding: 50px !important; color: #999; }
+        .description-text { line-height: 1.6; color: #444; }
+        .description-text p { margin-top: 0; margin-bottom: 20px; }
+        .movie-poster { width: 100%; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .movie-title-main { margin-top: 20px; font-size: 24px; color: #1a1a1a; }
+        .right-column { flex: 1; }
+        .info-badges { background: #f9f9f9; padding: 20px; border-radius: 15px; margin-bottom: 25px; }
+        .rating-box { margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #eee; }
+        .stars { color: #4caf50; font-size: 24px; font-weight: bold; }
+        .meta-row { margin: 8px 0; font-size: 16px; }
+        .back-link { text-decoration: none; color: var(--brand-purple); font-weight: bold; display: block; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <a href="/" class="back-link">← Назад ко всем фильмам</a>
+
+ <div class="movie-container">
+    <div class="left-column">
+        {% if movie.poster %}
+            <img src="{{ movie.poster.url }}" class="movie-poster" alt="{{ movie.title }}">
+        {% endif %}
+        <h1 class="movie-title-main">{{ movie.title }}</h1>
+    </div>
+
+    <div class="right-column">
+        <div class="info-badges">
+            {% if movie.category == 'movie' %}
+                <div class="rating-box">
+                    <span class="stars">{{ movie.rating }} ★</span> 
+                    <span class="label">Рейтинг</span>
+                </div>
+                <div class="meta-row"><strong>Жанр:</strong> {{ movie.genres }}</div>
+            {% endif %}
+            <div class="meta-row"><strong>Возраст:</strong> {{ movie.age_limit }}</div>
+        </div>
+
+        <div class="description-section">
+            <h3>{% if movie.category == 'movie' %}О фильме{% else %}О мероприятии{% endif %}</h3>
+            <div class="description-text">
+                {{ movie.description|linebreaks }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="section-title">
+    {% if movie.category == 'movie' %}Расписание и цены{% else %}Где проводится и билеты{% endif %}
+</h2>
+
+<div class="table-responsive">
+    <table class="sessions-table">
+        <thead>
+            <tr>
+                <th>Время</th>
+                <th>{% if movie.category == 'movie' %}Кинотеатр{% else %}Площадка{% endif %}</th>
+                {% if movie.category == 'movie' %}
+                    <th>Взрослый</th>
+                    <th>Детский</th>
+                    <th>Студент</th>
+                {% else %}
+                    <th>Цена билета</th>
+                {% endif %}
+                <th>Действие</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for session in sessions %}
+            <tr>
+                <td class="time-col">
+                    <div class="time-badge">{{ session.time|time:"H:i" }}</div>
+                </td>
+                <td class="venue-col">
+                    <div class="cinema-name">{{ session.cinema.name }}</div>
+                    <div class="hall-name">{{ session.hall }}</div>
+                </td>
+
+                {% if movie.category == 'movie' %}
+                    <td class="price">{{ session.price_adult }} ₸</td>
+                    <td class="price">{% if session.price_child %}{{ session.price_child }} ₸{% else %}-{% endif %}</td>
+                    <td class="price">{% if session.price_student %}{{ session.price_student }} ₸{% else %}-{% endif %}</td>
+                {% else %}
+                    <td class="price">от {{ session.price_adult }} ₸</td>
+                {% endif %}
+
+                <td>
+                    <!-- ИСПРАВЛЕННАЯ ССЫЛКА ТУТ -->
+                    <a href="{% url 'hall' session.id %}" class="buy-button">Выбрать билеты</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="empty-msg">Сеансов на сегодня пока нет.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>

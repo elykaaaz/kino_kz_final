@@ -1,0 +1,63 @@
+{% load static %}
+<style>
+    .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 60px;
+        border-bottom: 1px solid #eee;
+        background: #fff;
+        font-family: 'Segoe UI', Roboto, sans-serif;
+    }
+    .logo-area { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .logo-text { font-weight: 800; font-size: 22px; color: #000; }
+    .custom-logo { width: 32px; height: 32px; object-fit: contain; }
+    
+    .btn-tickets {
+        text-decoration: none;
+        color: #8a3ffc;
+        border: 1px solid #e0e0ff;
+        padding: 8px 16px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+    }
+    .profile-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: 1px solid #eee;
+        border-radius: 50%;
+        color: #8a3ffc;
+        text-decoration: none;
+    }
+</style>
+
+<header class="header">
+    <div style="display: flex; align-items: center;">
+        <a href="{% url 'movie_list' %}" class="logo-area">
+            <img src="{% static 'free-icon.png' %}" alt="Logo" class="custom-logo"> 
+            <span class="logo-text">popcorn.go</span>
+        </a>
+    </div>
+
+    <div class="header-right">
+        <div style="display: flex; align-items: center; gap: 15px;">
+            {% if user.is_authenticated %}
+                <a href="{% url 'profile' %}" class="btn-tickets">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4M2 15v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4M2 9h20v6H2z"></path></svg>
+                    Мои билеты
+                </a>
+                <a href="{% url 'profile' %}" class="profile-link">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </a>
+            {% else %}
+                <a href="{% url 'login' %}" style="text-decoration: none; background: #8a3ffc; color: white; padding: 10px 22px; border-radius: 12px; font-weight: bold;">Войти</a>
+            {% endif %}
+        </div>
+    </div>
+</header>

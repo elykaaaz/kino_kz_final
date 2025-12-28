@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Выбор мест - {{ session.movie.title }}</title>
+    <style>
+        :root { --brand-purple: #8a3ffc; }
+        body { font-family: sans-serif; background: #f4f4f9; margin: 0; padding: 20px; color: #333; }
+        .hall-container { 
+            max-width: 800px; margin: 40px auto; background: white; 
+            padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            text-align: center; 
+        }
+        .screen { 
+            width: 70%; height: 8px; background: #ddd; 
+            margin: 0 auto 50px; border-radius: 10px; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .screen::after { content: "ЭКРАН"; position: absolute; top: 15px; left: 45%; font-size: 10px; color: #999; }
+        .row { margin-bottom: 10px; display: flex; justify-content: center; align-items: center; }
+        .row-label { margin-right: 15px; font-weight: bold; width: 60px; color: #bbb; font-size: 12px; }
+        .seat {
+            width: 35px; height: 35px; background: #e0d5ff;
+            margin: 4px; border-radius: 8px; cursor: pointer;
+            display: inline-flex; justify-content: center; align-items: center;
+            transition: 0.2s; font-size: 12px; font-weight: bold;
+        }
+        .seat:hover { transform: scale(1.1); background: #8a3ffc; color: white; }
+        .seat.taken { background: #eee; cursor: not-allowed; color: #ccc; transform: none; }
+        .seat.selected { background: #4ade80 !important; color: white; border-radius: 50%; }
+        
+        /* Модальное окно (теперь оно закреплено внизу и расширяется) */
+        .modal { 
+            display: none; position: fixed; bottom: 30px; left: 50%; 
+            transform: translateX(-50%); background: white; 
+            padding: 20px 40px; border-radius: 15px; 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2); z-index: 1000;
+            width: 350px;
+        }
+        .btn-buy { 
+            background: #8a3ffc; color: white; border: none; 
+            padding: 12px 20px; border-radius: 8px; cursor: pointer; 
+            width: 100%; font-weight: bold; margin-top: 15px;
+        }
+        .back-link { text-decoration: none; color: #8a3ffc; font-weight: bold; margin-bottom: 20px; display: inline-block; }
+        .selected-list { font-size: 14px; color: #666; margin: 10px 0; text-align: left; }
+    </style>
+</head>
+<body>
+
+    <a href="/movie/{{ session.movie.id }}/" class="back-link">← Назад к фильму</a>
+
+    <div class="hall-container">
+        <h2>{{ session.movie.title }}</h2>
+        <p style="color: #666;">{{ session.time|date:"H:i" }} — {{ session.hall }}</p>
+
+        <div class="screen"></div>
+
+        <div class="hall">
+            {% for row, seats in seats_by_row.items %}
+            <div class="row">
+                <div class="row-label">{{ row }} РЯД</div>
+                {% for seat in seats %}
+                    <div class="seat {% if seat.is_taken %}taken{% endif %}" 
+                         data-seat-id="{{ seat.id }}" 
+                         data-info="Ряд {{ row }}, Место {{ seat.number }}">
+                        {{ seat.number }}
+                    </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if user.is_authenticated %}
+        <div id="modal" class="modal">
+            <form method="post" action="{% url 'reserve_ticket' session.id %}">
+                {% csrf_token %}
+                <!-- Сюда JavaScript будет вставлять скрытые поля seat_id -->
+                <div id="seatInputsContainer"></div>
+
+                <h4 style="margin: 0 0 5px 0;">Выбранные места:</h4>
+                <div id="seatInfoList" class="selected-list"></div>
+                
+                <div style="text-align: left; font-size: 14px; border-top: 1px solid #eee; margin-top: 10px; padding-top: 10px;">
+                    <label><input type="radio" name="ticket_type" value="adult" checked> Взрослый</label><br>
+                    <label><input type="radio" name="ticket_type" value="child"> Детский</label><br>
+                    <label><input type="radio" name="ticket_type" value="student"> Студенческий</label>
+                </div>
+                
+                <button type="submit" class="btn-buy">Купить билеты (<span id="ticketCount">0</span>)</button>
+            </form>
+        </div>
+    {% else %}
+        <p style="text-align: center;">Для покупки билета нужно <a href="{% url 'signup' %}">зарегистрироваться</a>.</p>
+    {% endif %}
+
+    <script>
+        const modal = document.getElementById('modal');
+        const seatInputsContainer = document.getElementById('seatInputsContainer');
+        const seatInfoList = document.getElementById('seatInfoList');
+        const ticketCountLabel = document.getElementById('ticketCount');
+
+        // Храним выбранные места в Map: ID -> Информация (текст)
+        let selectedSeats = new Map();
+
+        document.querySelectorAll('.seat').forEach(seat => {
+            seat.onclick = () => {
+                if (seat.classList.contains('taken')) return;
+
+                const seatId = seat.dataset.seatId;
+                const info = seat.dataset.info;
+
+                if (selectedSeats.has(seatId)) {
+                    // Убираем выбор, если нажали повторно
+                    selectedSeats.delete(seatId);
+                    seat.classList.remove('selected');
+                } else {
+                    // Добавляем выбор (лимит 5 билетов)
+                    if (selectedSeats.size >= 5) {
+                        alert("Максимально можно выбрать 5 мест");
+                        return;
+                    }
+                    selectedSeats.set(seatId, info);
+                    seat.classList.add('selected');
+                }
+                
+                updateModal();
+            };
+        });
+
+        function updateModal() {
+            if (selectedSeats.size > 0) {
+                modal.style.display = 'block';
+                
+                // Обновляем текст списка мест
+                seatInfoList.innerHTML = Array.from(selectedSeats.values()).join('<br>');
+                ticketCountLabel.innerText = selectedSeats.size;
+
+                // Обновляем скрытые input для Django
+                seatInputsContainer.innerHTML = '';
+                selectedSeats.forEach((val, id) => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'seat_id'; // Одинаковое имя для всех, Django соберет их в список
+                    input.value = id;
+                    seatInputsContainer.appendChild(input);
+                });
+            } else {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+ {% load static %}
+ <!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>popcorn.go - Главная</title>
+    <style>
+        /* Общие стили */
+        :root {
+            --brand-purple: #8a3ffc;
+            --brand-green: #00e600;
+            --bg-gray: #f8f9fa;
+            --text-main: #333;
+            --text-muted: #777;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            background-color: #fff;
+            color: var(--text-main);
+        }
+
+        /* Шапка сайта */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 60px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .logo-area { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+        .logo-dots { display: flex; gap: 4px; }
+        .dot { width: 14px; height: 14px; background: var(--brand-green); border-radius: 50%; }
+        .logo-text { font-weight: 800; font-size: 22px; color: #000; }
+        .city { color: var(--text-muted); font-size: 14px; margin-left: 15px; cursor: pointer; }
+
+        /* Навигация категорий */
+        .categories-nav {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            padding: 20px 0;
+            list-style: none;
+            font-weight: 500;
+        }
+
+        .cat-item { color: var(--text-main); cursor: pointer; padding: 8px 16px; border-radius: 20px; }
+        .cat-item.active { background: var(--brand-purple); color: white; }
+
+        /* Календарь дат */
+        .date-selector {
+            display: flex;
+            gap: 10px;
+            padding: 0 60px 20px;
+            overflow-x: auto;
+        }
+
+        .date-card {
+            min-width: 45px;
+            text-align: center;
+            padding: 10px;
+            border-radius: 10px;
+            background: var(--bg-gray);
+            cursor: pointer;
+        }
+
+        .date-card.active { background: var(--brand-purple); color: white; }
+        .date-day { font-size: 12px; display: block; }
+        .date-num { font-weight: bold; font-size: 16px; }
+
+        /* Сетка фильмов */
+        .main-container { padding: 0 60px 40px; }
+        .section-title { font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 30px;
+        }
+
+        .movie-card {
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+        }
+
+        .poster-wrapper {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            aspect-ratio: 2/3;
+        }
+
+        .poster-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .movie-card:hover img { transform: scale(1.05); }
+        .custom-logo {
+    width: 32px;        /* Ширина логотипа */
+    height: 32px;       /* Высота логотипа */
+    object-fit: contain; /* Чтобы картинка не растягивалась */
+    border-radius: 4px;  /* Если нужно немного скруглить углы */
+}
+
+.logo-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;          /* Расстояние между картинкой и текстом */
+    text-decoration: none;
+}
+
+        .rating-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 230, 0, 0.9);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .age-badge {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0, 123, 255, 0.9);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+        }
+
+        .movie-info { margin-top: 12px; }
+        .movie-title { font-weight: bold; font-size: 15px; margin-bottom: 4px; display: block; }
+        .movie-genres { color: var(--text-muted); font-size: 13px; }
+
+    </style>
+</head>
+<body>
+
+
+   {% include 'core_app/navbar.html' %}
+<ul class="categories-nav">
+    <li class="cat-item active" onclick="filterCategory('movie', this)">Кино</li>
+    <li class="cat-item" onclick="filterCategory('concert', this)">Концерты</li>
+    <li class="cat-item" onclick="filterCategory('theater', this)">Театр</li>
+    <li class="cat-item" onclick="filterCategory('sport', this)">Спорт</li>
+</ul>
+
+    <div class="date-selector">
+        <div class="date-card"><span class="date-day">Пт</span><span class="date-num">19</span></div>
+        <div class="date-card"><span class="date-day">Сб</span><span class="date-num">20</span></div>
+        <div class="date-card"><span class="date-day">Вс</span><span class="date-num">21</span></div>
+        <div class="date-card"><span class="date-day">Пн</span><span class="date-num">22</span></div>
+        <div class="date-card"><span class="date-day">Вт</span><span class="date-num">23</span></div>
+        <div class="date-card"><span class="date-day">Ср</span><span class="date-num">24</span></div>
+        <div class="date-card"><span class="date-day">Чт</span><span class="date-num">25</span></div>
+        <div class="date-card"><span class="date-day">Пт</span><span class="date-num">26</span></div>
+        <div class="date-card"><span class="date-day">Сб</span><span class="date-num">27</span></div>
+        <div class="date-card"><span class="date-day">Вс</span><span class="date-num">28</span></div>
+        <div class="date-card"><span class="date-day">Пн</span><span class="date-num">29</span></div>
+        <div class="date-card active"><span class="date-day">Вт</span><span class="date-num">30</span></div>
+        <div class="date-card"><span class="date-day">Ср</span><span class="date-num">31</span></div>
+        <div class="date-card"><span class="date-day">Чт</span><span class="date-num">1</span></div>
+        <div class="date-card"><span class="date-day">Пт</span><span class="date-num">2</span></div>
+        <div class="date-card"><span class="date-day">Сб</span><span class="date-num">3</span></div>
+        <div class="date-card"><span class="date-day">Вс</span><span class="date-num">4</span></div>
+        <div class="date-card"><span class="date-day">Пн</span><span class="date-num">5</span></div>
+    </div>
+
+
+<main class="main-container">
+    <h2 class="section-title" id="current-category-title">Кино</h2>
+    <div class="movie-grid" id="main-grid">
+        {% for item in movies %}
+      <a href="{% url 'movie_detail' item.pk %}" class="movie-card" data-category="{{ item.category }}">
+    <div class="poster-wrapper">
+        {% if item.category == 'movie' %}
+            <div class="rating-badge">{{ item.rating }} ★</div>
+        {% endif %}
+        
+        <img src="{{ item.poster.url }}" alt="{{ item.title }}">
+        <div class="age-badge">{{ item.age_limit }}</div>
+    </div>
+    
+    <div class="movie-info">
+        <span class="movie-title">{{ item.title }}</span>
+        
+        {% if item.category == 'movie' %}
+            <span class="movie-genres">{{ item.genres }}</span>
+        {% else %}
+            <span class="movie-genres">Событие</span>
+        {% endif %}
+    </div>
+</a>
+        {% endfor %}
+    </div>
+</main>
+
+<script>
+function filterCategory(category, element) {
+    // 1. Меняем активную кнопку
+    document.querySelectorAll('.cat-item').forEach(btn => btn.classList.remove('active'));
+    element.classList.add('active');
+
+    // 2. Меняем заголовок
+    document.getElementById('current-category-title').innerText = element.innerText;
+
+    // 3. Фильтруем карточки
+    const cards = document.querySelectorAll('.movie-card');
+    cards.forEach(card => {
+        if (card.getAttribute('data-category') === category) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
+// Запускаем при загрузке, чтобы показать только кино
+document.addEventListener('DOMContentLoaded', () => {
+    filterCategory('movie', document.querySelector('.cat-item.active'));
+});
+</script>
+
+</body>
+</html>
